@@ -998,6 +998,19 @@ impl App {
             let env = wtpp_config::cwd::unix_prompt_env(&program, zsh_integration().as_deref(), get, cwd, status, &ssh_env);
             profile.env.extend(env);
         }
+        // A WSL shell started from PowerShell or cmd (`wsl`, `wsl --install`)
+        // marks where its commands end too, as a bash started in a WSL tab
+        // does: it inherits the hook. Otherwise the `wsl` would show as
+        // running for as long as you're in it.
+        if status && (is_powershell(&program) || is_cmd(&program)) {
+            let get = |name: &str| profile.env.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.clone());
+            let wslenv = get("WSLENV").or_else(|| var("WSLENV"));
+            let env = wtpp_config::cwd::wsl_status_env(get("PROMPT_COMMAND").is_some(), wslenv.as_deref());
+            if !env.is_empty() {
+                profile.env.retain(|k, _| !k.eq_ignore_ascii_case("WSLENV"));
+            }
+            profile.env.extend(env);
+        }
         // The shell has the token, and the ssh to run if it was given it.
         let has = |name: &str| profile.env.contains_key(name);
         if has("WTPP_TOKEN") {

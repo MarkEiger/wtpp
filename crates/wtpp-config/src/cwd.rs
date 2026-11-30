@@ -381,6 +381,14 @@ pub fn wsl_prompt_env(
     env
 }
 
+/// For PowerShell's and cmd's environment: [`BASH_COMMAND_STATUS`], through
+/// WSLENV, for a WSL shell started from them, as a bash started in a WSL tab
+/// inherits its hook. Only the status: the directory a Linux shell is in
+/// isn't one the Windows shell's tab could start in.
+pub fn wsl_status_env(profile_sets_prompt_command: bool, wslenv: Option<&str>) -> Vec<(String, String)> {
+    wsl_prompt_env(profile_sets_prompt_command, wslenv, None, false, true, &[])
+}
+
 /// For tests and logs: a command line with the hook, as it would be run.
 pub fn powershell_commandline_with_hook(program: &str, args: &[String]) -> Option<String> {
     powershell_args_with_hook(program, args).map(|args| join_commandline(program, &args))
@@ -397,6 +405,14 @@ mod tests {
 
     fn from(cwd: &str, source: &str, target: &str) -> Option<String> {
         starting_directory_from(cwd, source, target)
+    }
+
+    #[test]
+    fn status_for_wsl_started_from_windows_shells() {
+        let env = wsl_status_env(false, Some("FOO/p"));
+        assert_eq!(env, vec![("PROMPT_COMMAND".into(), BASH_COMMAND_STATUS.into()), ("WSLENV".into(), "FOO/p:PROMPT_COMMAND/u".into())]);
+        assert_eq!(wsl_status_env(false, None)[1].1, "PROMPT_COMMAND/u");
+        assert!(wsl_status_env(true, None).is_empty(), "the profile's own PROMPT_COMMAND wins");
     }
 
     #[test]
