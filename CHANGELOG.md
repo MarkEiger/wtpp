@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.1 — 2026-11-30
+
+- `wsl` typed in a PowerShell or cmd tab (or `wsl --install`, which opens
+  the distribution when it's done) no longer shows as running for as long
+  as you're in it: the tab shows the Linux shell at its prompt, working
+  while a command runs there and done or failed when it ends, as in a WSL
+  tab. The Linux shell gets wt++'s prompt hook from the Windows one.
+
 ## 1.8.0 — 2026-11-27
 
 - Fast without a GPU: in a virtual machine (VMware, ESXi, Hyper-V without a
